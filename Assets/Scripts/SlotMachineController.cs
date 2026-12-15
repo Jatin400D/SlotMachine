@@ -14,7 +14,16 @@ public class SlotMachineController : MonoBehaviour
     [SerializeField] private int startingCredits = 1000;
     [SerializeField] private int betAmount = 10;
     [SerializeField] private int[] payoutMultipliers = { 20, 10, 8, 15 };
-   private int credits;
+
+
+    [SerializeField] private AudioSource spinAudioSource;
+    [SerializeField] private AudioSource effectsAudioSource;
+    [SerializeField] private AudioClip leverSound;
+    [SerializeField] private AudioClip spinSound;
+    [SerializeField] private AudioClip reelStopSound;
+    [SerializeField] private AudioClip winSound;
+
+    private int credits;
    private int stoppedReelCount;
    private int[] reelResults;
    private bool isSpinning;
@@ -43,6 +52,7 @@ public class SlotMachineController : MonoBehaviour
 
     private void StartSpin()
     {
+        effectsAudioSource.PlayOneShot(leverSound);
         isSpinning = true;
         spinButton.interactable = false;
 
@@ -52,7 +62,8 @@ public class SlotMachineController : MonoBehaviour
 
         UpdateCredits();
         ShowMessage("SPINNING...");
-
+        spinAudioSource.clip = spinSound;
+        spinAudioSource.Play();
         for (int i = 0; i < reels.Length; i++)
         {
             SpinReel(i);
@@ -75,6 +86,8 @@ public class SlotMachineController : MonoBehaviour
     }
     private void OnReelStopped()
     {
+        effectsAudioSource.PlayOneShot(reelStopSound);
+
         stoppedReelCount++;
 
         if (stoppedReelCount == reels.Length)
@@ -85,10 +98,13 @@ public class SlotMachineController : MonoBehaviour
 
     private void FinishSpin()
     {
+        spinAudioSource.Stop();
         int payout = CalculatePayout();
 
         if (payout > 0)
         {
+            effectsAudioSource.PlayOneShot(winSound);
+
             credits += payout;
             ShowMessage($"YOU WIN {payout} CREDITS!");
         }

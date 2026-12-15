@@ -14,10 +14,7 @@ public class ReelController : MonoBehaviour
     private Coroutine spinCoroutine;
 
     public void SpinTo(
-        Sprite[] availableSymbols,
-        Sprite finalSymbol,
-        float extraSpinTime,
-        Action onStopped)
+        Sprite[] availableSymbols,  Sprite finalSymbol, float extraSpinTime,Action onStopped)
     {
         if (spinCoroutine != null)
         {
@@ -27,10 +24,7 @@ public class ReelController : MonoBehaviour
     }
 
     private IEnumerator Spin(
-        Sprite[] availableSymbols,
-        Sprite finalSymbol,
-        float extraSpinTime,
-        Action onStopped)
+        Sprite[] availableSymbols,  Sprite finalSymbol, float extraSpinTime,Action onStopped)
     {
         float totalTime = spinDuration + extraSpinTime;
         float currentTime = 0f;
@@ -38,10 +32,7 @@ public class ReelController : MonoBehaviour
         while (currentTime < totalTime)
         {
             float progress = currentTime / totalTime;
-            float moveTime = Mathf.Lerp(
-                fastSpeed,
-                slowSpeed,
-                progress);
+            float moveTime = Mathf.Lerp(fastSpeed, slowSpeed, progress);
 
             yield return MoveDownOneRow(availableSymbols, moveTime);
 
