@@ -2,6 +2,12 @@ using UnityEngine;
 using System;
 using System.Collections;
 using UnityEngine.UI;
+
+
+
+// Controls one slot-machine reel.
+// The reel contains five symbol images:
+// two hidden buffers and three visible symbols.
 public class ReelController : MonoBehaviour
 
 {
@@ -9,26 +15,33 @@ public class ReelController : MonoBehaviour
 
     [SerializeField] private float rowSpacing = 70f;
     [SerializeField] private float spinDuration = 1f;
+
+
+    // Time needed to move one symbol row.
     [SerializeField] private float fastSpeed = 0.05f;
     [SerializeField] private float slowSpeed = 0.18f;
-    private Coroutine spinCoroutine;
 
+    // Stores the currently running spin coroutine.
+    // This prevents the same reel from spinning twice at once.
+    private Coroutine spinCoroutine;
+    // Called by SlotMachineController to start this reel.
     public void SpinTo(
         Sprite[] availableSymbols,  Sprite finalSymbol, float extraSpinTime,Action onStopped)
     {
+        // Stop the old spin if this reel is already spinning.
         if (spinCoroutine != null)
         {
             StopCoroutine(spinCoroutine);
         }
         spinCoroutine = StartCoroutine(  Spin(availableSymbols, finalSymbol, extraSpinTime, onStopped));
     }
-
+    // Spins random symbols, then smoothly moves the final symbol
     private IEnumerator Spin(
         Sprite[] availableSymbols,  Sprite finalSymbol, float extraSpinTime,Action onStopped)
     {
         float totalTime = spinDuration + extraSpinTime;
         float currentTime = 0f;
-
+        // Continue moving rows until the spin time is finished.
         while (currentTime < totalTime)
         {
             float progress = currentTime / totalTime;
@@ -38,6 +51,9 @@ public class ReelController : MonoBehaviour
 
             currentTime += moveTime;
         }
+        // We do not directly change the centre symbol,
+        // because that would look like a sudden visual jump.
+
         Image finalSymbolImage = GetHighestSymbol();
         finalSymbolImage.sprite = finalSymbol;
         yield return MoveDownOneRow(availableSymbols, slowSpeed);
@@ -61,10 +77,14 @@ public class ReelController : MonoBehaviour
 
         return highestSymbol;
     }
+
+    // Smoothly moves every symbol downward by one row.
     private IEnumerator MoveDownOneRow(
         Sprite[] availableSymbols,
         float moveTime)
     {
+        // Save current positions before starting movement.
+
         Vector2[] startPositions = new Vector2[symbolImages.Length];
 
         for (int i = 0; i < symbolImages.Length; i++)
@@ -74,7 +94,7 @@ public class ReelController : MonoBehaviour
         }
 
         float currentTime = 0f;
-
+        // Move all symbols smoothly over several frames.
         while (currentTime < moveTime)
         {
             currentTime += Time.deltaTime;
@@ -116,8 +136,8 @@ public class ReelController : MonoBehaviour
         return lowestSymbol;
     }
 
-   
 
+    // Returns one random symbol from the symbols array.
     private Sprite GetRandomSymbol(Sprite[] availableSymbols)
     {
         int randomIndex = UnityEngine.Random.Range(
