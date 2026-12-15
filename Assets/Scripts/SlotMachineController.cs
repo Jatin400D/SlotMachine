@@ -15,7 +15,7 @@ public class SlotMachineController : MonoBehaviour
     [SerializeField] private int betAmount = 10;
     [SerializeField] private int[] payoutMultipliers = { 20, 10, 8, 15 };
 
-
+    [SerializeField] private ParticleSystem jackpotCoins;
     [SerializeField] private AudioSource spinAudioSource;
     [SerializeField] private AudioSource effectsAudioSource;
     [SerializeField] private AudioClip leverSound;
@@ -106,6 +106,8 @@ public class SlotMachineController : MonoBehaviour
             effectsAudioSource.PlayOneShot(winSound);
 
             credits += payout;
+            jackpotCoins.Play();
+
             ShowMessage($"YOU WIN {payout} CREDITS!");
         }
         else
